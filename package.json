@@ -3,14 +3,14 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "scripts": {
-    "dev": "node scripts/dev_server.mjs",
-    "start": "node scripts/dev_server.mjs",
-    "build": ".venv/bin/python manage.py check && .venv/bin/python manage.py collectstatic --noinput",
-    "preview": "node scripts/dev_server.mjs",
-    "clean": "rm -rf staticfiles",
-    "lint": "python -m compileall -q accounts academics attendance audit core smart_attendance && python manage.py makemigrations --check --dry-run"
-  },
+ "scripts": {
+  "dev": "node scripts/dev_server.mjs",
+  "start": "node scripts/dev_server.mjs",
+  "build": "python manage.py check && python manage.py collectstatic --noinput",
+  "preview": "node scripts/dev_server.mjs",
+  "clean": "rm -rf staticfiles",
+  "lint": "python -m compileall -q accounts academics attendance audit core smart_attendance && python manage.py makemigrations --check --dry-run"
+},
   "dependencies": {
     "@google/genai": "^2.4.0",
     "@tailwindcss/vite": "^4.3.3",
