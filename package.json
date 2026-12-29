@@ -9,7 +9,7 @@
     "build": ".venv/bin/python manage.py check && .venv/bin/python manage.py collectstatic --noinput",
     "preview": "node scripts/dev_server.mjs",
     "clean": "rm -rf staticfiles",
-    "lint": ".venv/bin/python -m compileall -q accounts academics attendance audit core smart_attendance && .venv/bin/python manage.py makemigrations --check --dry-run"
+    "lint": "python -m compileall -q accounts academics attendance audit core smart_attendance && python manage.py makemigrations --check --dry-run"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
