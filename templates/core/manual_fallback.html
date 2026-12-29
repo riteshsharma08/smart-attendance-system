@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Manual Attendance Fallback Policy | {{ APP_SHORT_TITLE }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    <div class="sa-card p-4">
+      <h1 class="h4 fw-bold mb-3">Manual Attendance Fallback Procedure</h1>
+      <p class="text-muted">
+        The QR-Based Smart Attendance Management System requires a network connection and a working browser/camera to scan and verify QR sessions in real time.
+        When network, server, camera, or student device failures occur, follow this documented fallback procedure:
+      </p>
+      <ol class="mb-4">
+        <li class="mb-2"><strong>Browser Camera Permission Denied or Unsupported Device:</strong> The student should open the QR code using their phone's native camera app, or paste the session URL into their mobile browser on the Scan page.</li>
+        <li class="mb-2"><strong>Student Device / Battery / Network Failure:</strong> The faculty member records the student's presence on a paper or offline roll sheet during class. Never share another student's logged-in account.</li>
+        <li class="mb-2"><strong>Temporary Server or Wi-Fi Outage:</strong> Faculty retains the offline roll sheet and, once connectivity is restored, opens the session (or creates a session for the class slot) and uses the <strong>Authorised Manual Correction</strong> form.</li>
+        <li class="mb-2"><strong>Mandatory Audit Reason:</strong> Every manual entry or correction requires an explicit, non-empty reason (e.g., <em>"Student device battery dead; verified physically in classroom"</em>) which is permanently logged in the audit trail.</li>
+      </ol>
+      <div class="alert alert-secondary small mb-3">
+        <strong>Security Principle:</strong> A QR scan is an attendance workflow token check, not cryptographic proof of physical presence. Faculty classroom supervision and audit logs provide the layered institutional accountability.
+      </div>
+      <a href="{% url 'core:home' %}" class="btn btn-primary">Back to Dashboard</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

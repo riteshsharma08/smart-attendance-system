@@ -1,0 +1,6 @@
+{
+  "name": "QR-Based Smart Attendance Management System",
+  "description": "Server-rendered Django web application for QR-based smart attendance management with layered anti-cheating security, role-based dashboards, audit logging, and CSV reporting.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": []
+}

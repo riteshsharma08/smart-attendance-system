@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Administrator Dashboard | {{ APP_SHORT_TITLE }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h4 fw-bold mb-1">Administrator Dashboard</h1>
+    <p class="text-muted small mb-0">System-wide oversight, academic setup, user management, and security audit monitoring.</p>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="{% url 'attendance:system_settings' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-sliders me-1"></i>System Settings</a>
+    <a href="{% url 'audit:log_list' %}" class="btn btn-outline-dark btn-sm"><i class="bi bi-shield-check me-1"></i>Audit Logs</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="sa-card p-3">
+      <div class="text-muted small">Active Students / Faculty</div>
+      <div class="fs-3 sa-stat-value text-primary">{{ stats.active_students }} / {{ stats.active_faculty }}</div>
+      <div class="small text-muted">{{ stats.total_users }} total accounts</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="sa-card p-3">
+      <div class="text-muted small">Classes / Subjects</div>
+      <div class="fs-3 sa-stat-value">{{ stats.classrooms }} / {{ stats.subjects }}</div>
+      <div class="small text-muted">Active academic structure</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="sa-card p-3">
+      <div class="text-muted small">Open QR Sessions</div>
+      <div class="fs-3 sa-stat-value text-success">{{ stats.open_sessions }}</div>
+      <div class="small text-muted">{{ stats.accepted_today }} accepted today</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="sa-card p-3">
+      <div class="text-muted small">Rejected Attempts Today</div>
+      <div class="fs-3 sa-stat-value {% if stats.rejected_today > 0 %}text-danger{% endif %}">{{ stats.rejected_today }}</div>
+      <div class="small text-muted">Threshold: {{ sys_setting.low_attendance_threshold_percent }}%</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="sa-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0">Currently Open Sessions</h2>
+        <a href="{% url 'attendance:session_list' %}" class="btn btn-sm btn-outline-primary">All Sessions</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>Subject</th><th>Faculty</th><th>Present</th><th>Expires</th><th></th></tr></thead>
+          <tbody>
+            {% for s in open_sessions %}
+              <tr>
+                <td class="fw-semibold">{{ s.subject.code }}</td>
+                <td>{{ s.faculty.user.display_name }}</td>
+                <td class="sa-stat-value">{{ s.present_count }}</td>
+                <td>{{ s.expiry_time|date:"H:i" }}</td>
+                <td class="text-end"><a href="{% url 'attendance:session_detail' s.id %}" class="btn btn-sm btn-outline-secondary">View</a></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" class="text-muted text-center py-3">No attendance sessions are currently open.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="sa-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0">Recent Security &amp; Audit Events</h2>
+        <a href="{% url 'audit:log_list' %}" class="btn btn-sm btn-outline-dark">Full Log</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>Time</th><th>Event</th><th>Actor</th><th>Summary</th></tr></thead>
+          <tbody>
+            {% for log in recent_audit_logs %}
+              <tr>
+                <td class="small text-muted text-nowrap">{{ log.created_at|date:"M d H:i" }}</td>
+                <td><span class="badge {% if 'REJECTED' in log.event_type %}text-bg-danger{% elif 'CORRECTED' in log.event_type %}text-bg-warning{% else %}text-bg-secondary{% endif %}">{{ log.get_event_type_display }}</span></td>
+                <td class="small">{{ log.actor.username|default:"system" }}</td>
+                <td class="small">{{ log.summary }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="text-muted text-center py-3">No audit events logged yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

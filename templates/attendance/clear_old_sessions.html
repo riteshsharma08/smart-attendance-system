@@ -1,0 +1,68 @@
+
+{% extends "base.html" %}
+
+{% block title %}Clear Old Sessions | {{ APP_SHORT_TITLE }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="sa-card p-4">
+      <div class="d-flex align-items-center gap-2 mb-3">
+        <i class="bi bi-trash3 text-danger fs-3"></i>
+        <h1 class="h4 fw-bold mb-0">Clear Old/Test Sessions</h1>
+      </div>
+
+      <p class="text-muted">
+        This action permanently deletes eligible old attendance sessions.
+      </p>
+
+      <div class="alert alert-warning">
+        <strong>Important safety information:</strong>
+        <ul class="mb-0 mt-2">
+          <li>Only sessions at least 30 days old are eligible.</li>
+          <li>Only closed, cancelled, or expired sessions are eligible.</li>
+          <li>Sessions containing attendance records will never be deleted.</li>
+          <li>Attendance history will remain safe.</li>
+          <li>This action cannot be undone.</li>
+        </ul>
+      </div>
+
+      <div class="border rounded p-3 mb-4">
+        <div class="text-muted small">Eligible sessions found</div>
+        <div class="display-6 fw-bold">{{ eligible_count }}</div>
+        <div class="text-muted small">
+          Sessions started before {{ cutoff_date|date:"d M Y, H:i" }}
+        </div>
+      </div>
+
+      {% if eligible_count > 0 %}
+        <form method="post">
+          {% csrf_token %}
+          <div class="d-flex flex-wrap gap-2">
+            <button
+              type="submit"
+              class="btn btn-danger"
+              onclick="return confirm('Are you sure? Eligible old sessions will be permanently deleted.');"
+            >
+              <i class="bi bi-trash3 me-1"></i>
+              Confirm &amp; Clear Sessions
+            </button>
+
+            <a href="{% url 'attendance:session_list' %}" class="btn btn-outline-secondary">
+              Cancel
+            </a>
+          </div>
+        </form>
+      {% else %}
+        <div class="alert alert-success mb-3">
+          No eligible old sessions were found. Nothing needs to be deleted.
+        </div>
+
+        <a href="{% url 'attendance:session_list' %}" class="btn btn-outline-secondary">
+          Back to Sessions
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

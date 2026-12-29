@@ -1,0 +1,24 @@
+# Requirement-to-Code Traceability Matrix
+
+| Requirement Area | Synopsis Requirement | Implementation Module / Symbol | Verification / Test |
+|---|---|---|---|
+| **User Roles & Auth** | Custom Django User model (`ADMIN`, `FACULTY`, `STUDENT`), no public self-registration | `accounts/models.py` (`User`, `StudentProfile`, `FacultyProfile`), `accounts/views.py`, `accounts/decorators.py` | `accounts/tests.py::AccountsAndPermissionsTests` |
+| **Inactive & Wrong Role** | Reject inactive users and wrong-role access server-side | `accounts/decorators.py::role_required`, `attendance/services.py::submit_qr_attendance` | `test_inactive_account_cannot_login_or_submit`, `test_wrong_role_access_denied` |
+| **Safe Student Profile** | Students edit only safe contact fields; cannot change role or student number | `accounts/forms.py::StudentSafeProfileForm`, `accounts/views.py::profile_view` | `test_student_profile_update_cannot_modify_role_or_student_number` |
+| **Academic Management** | Years, Semesters, Classes, Subjects, Assignments, Enrolments with DB uniqueness | `academics/models.py`, `academics/views.py` | Migrations & `academics` unique constraints (`uniq_faculty_subject_assignment`, `uniq_student_subject_enrolment`) |
+| **Faculty Scoping** | Faculty see and start sessions only for actively assigned subjects | `attendance/services.py::create_attendance_session`, `attendance/views.py::_assert_session_access` | `test_faculty_cannot_access_unassigned_subject` |
+| **QR Session & Rotation** | High-entropy HMAC-derived token, SHA-256 `token_hash` stored, configurable rotation invalidating old token | `attendance/services.py::derive_session_token`, `get_or_rotate_active_token` | `test_qr_token_rotation_invalidates_old_token` |
+| **TC-01: Open Scan** | Enrolled student submits for open session -> attendance saved | `attendance/services.py::submit_qr_attendance`, `attendance/views.py::submit_attendance_view` | `test_tc01_enrolled_student_submits_open_session_success` |
+| **TC-02: Expired Session** | Expired session rejected and logged | `attendance/services.py::submit_qr_attendance` | `test_tc02_expired_session_rejected_and_logged` |
+| **TC-03: Closed Session** | Closed session rejected and logged | `attendance/services.py::close_attendance_session`, `submit_qr_attendance` | `test_tc03_closed_session_rejected` |
+| **TC-04: Non-Enrolled** | Non-enrolled student rejected and logged | `attendance/services.py::submit_qr_attendance` | `test_tc04_non_enrolled_student_rejected_and_logged` |
+| **TC-05: Duplicate Scan** | Duplicate submission prevented and logged | `attendance/services.py::submit_qr_attendance` | `test_tc05_duplicate_submission_prevented` |
+| **TC-06: Concurrency** | DB `UniqueConstraint` on `(session, student)` handles rapid/concurrent requests | `attendance/models.py` (`uniq_attendance_record_per_session_student`), `submit_qr_attendance` | `ConcurrencyDuplicatePreventionTests::test_tc06_database_unique_constraint_and_concurrent_submissions` |
+| **TC-07: Login Redirect** | Unauthenticated scan preserves `?next=` scan URL and revalidates after login | `attendance/views.py::scan_qr_view`, `accounts/views.py::CustomLoginView` | `test_tc07_unauthenticated_scan_redirects_to_login_and_revalidates` |
+| **TC-08: Student Isolation** | Student cannot view another student's attendance or report pages | `attendance/views.py::student_history_view`, `session_detail_view`, `attendance_report_view` | `test_tc08_student_cannot_view_other_students_attendance` |
+| **TC-09: Correction Reason** | Faculty correction without non-empty reason refused; valid correction creates audit log with before/after | `attendance/services.py::correct_attendance_record`, `attendance/forms.py::AttendanceCorrectionForm` | `test_tc09_faculty_correction_without_reason_refused`, `test_faculty_correction_with_reason_records_before_after_audit` |
+| **TC-10: CSV Permission** | Non-faculty user denied CSV export (HTTP 403) | `attendance/views.py::attendance_export_csv_view` | `test_tc10_non_faculty_csv_export_denied` |
+| **CSV Formula Escaping** | Neutralise `=`, `+`, `-`, `@`, `\t`, `\r` prefixes | `core/utils.py::sanitize_csv_cell` | `test_csv_formula_injection_escaping` |
+| **Attendance Percentage** | Centralised formula with excused & cancelled session handling and zero-division safety | `attendance/services.py::calculate_student_subject_stats` | `test_attendance_percentage_calculation_and_excused_cancelled_handling` |
+| **Rate Limiting** | Throttle excessive attendance submission attempts | `core/ratelimit.py::is_rate_limited`, `attendance/services.py::submit_qr_attendance` | `test_rate_limiting_blocks_excessive_attempts` |
+| **Audit Logging** | Read-only admin audit logs, no raw tokens or passwords stored | `audit/models.py`, `audit/services.py`, `audit/views.py` | Verified in `test_tc01_*`, `test_tc02_*`, `test_tc04_*`, `test_tc05_*`, `test_wrong_role_access_denied` |

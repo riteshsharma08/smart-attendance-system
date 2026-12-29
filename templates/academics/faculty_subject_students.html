@@ -1,0 +1,90 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Students | {{ APP_SHORT_TITLE }}{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h4 fw-bold mb-1">My Students</h1>
+    <p class="text-muted small mb-0">
+      {{ subject.code }} — {{ subject.name }}
+    </p>
+    <p class="text-muted small mb-0">
+      Classroom: {{ subject.classroom|default:"-" }}
+    </p>
+  </div>
+
+  <a href="{% url 'core:dashboard' %}" class="btn btn-outline-secondary">
+    Back to Dashboard
+  </a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="sa-card p-3">
+      <div class="text-muted small">Total Enrolled Students</div>
+      <div class="h3 fw-bold mb-0">{{ total_students }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="sa-card p-3">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h6 fw-bold mb-0">Enrolled Students List</h2>
+    <span class="badge text-bg-primary">{{ total_students }} Students</span>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Roll Number</th>
+          <th>Student Name</th>
+          <th>Student Number</th>
+          <th>Email</th>
+          <th>Classroom</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for enrolment in enrolments %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ enrolment.student.roll_number|default:"-" }}</td>
+            <td class="fw-semibold">
+              {{ enrolment.student.user.get_full_name|default:enrolment.student.user.username }}
+            </td>
+            <td>{{ enrolment.student.student_number }}</td>
+            <td>{{ enrolment.student.user.email|default:"-" }}</td>
+            <td>{{ enrolment.student.classroom|default:"-" }}</td>
+
+            <td>
+              <form
+                method="post"
+                action="{% url 'academics:faculty_subject_student_remove' subject.id enrolment.id %}"
+                onsubmit="return confirm('Are you sure you want to remove this student from this subject?');"
+              >
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-danger">
+                  Remove
+                </button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="7" class="text-center text-muted py-4">
+              No students are enrolled in this subject yet.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

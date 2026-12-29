@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Attendance Sessions | {{ APP_SHORT_TITLE }}{% endblock %}
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h1 class="h4 fw-bold mb-0">Attendance Sessions</h1>
+    <p class="text-muted small mb-0">Manage QR attendance sessions for your permitted subjects.</p>
+  </div>
+
+  <div class="d-flex flex-column align-items-start gap-2">
+    {% if user.is_admin_role %}
+      <a href="{% url 'attendance:clear_old_sessions' %}" class="btn btn-outline-danger">
+        <i class="bi bi-trash3 me-1"></i>Clear Old/Test Sessions
+      </a>
+
+      <form method="post"
+            action="{% url 'attendance:clean_out_all_sessions' %}"
+            onsubmit="return confirm('WARNING: This will permanently delete ALL attendance sessions and ALL attendance records. Student accounts, subjects, enrolments, faculty assignments and audit logs will remain safe. This action cannot be undone. Continue?');">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">
+          <i class="bi bi-trash3-fill me-1"></i>Clean Out All Sessions
+        </button>
+      </form>
+    {% endif %}
+
+    {% if user.is_faculty_role %}
+      <a href="{% url 'attendance:session_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1"></i>Start New Session
+      </a>
+    {% endif %}
+  </div>
+</div>
+
+
+<div class="sa-card p-3 mb-3">
+  <form method="get" class="row g-2 align-items-end">
+
+    <div class="col-md-4">
+      <label for="subject" class="form-label small fw-semibold">Subject</label>
+      <select id="subject" name="subject" class="form-select">
+        <option value="">All Permitted Subjects</option>
+        {% for sub in available_subjects %}
+          <option value="{{ sub.id }}" {% if selected_subject == sub.id|stringformat:"s" %}selected{% endif %}>
+            {{ sub.code }} - {{ sub.name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-md-4">
+      <label for="status" class="form-label small fw-semibold">Status</label>
+      <select id="status" name="status" class="form-select">
+        <option value="">All Statuses</option>
+        {% for val, label in status_choices %}
+          <option value="{{ val }}" {% if selected_status == val %}selected{% endif %}>
+            {{ label }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-md-2 d-grid">
+      <button type="submit" class="btn btn-outline-primary">
+        <i class="bi bi-funnel me-1"></i>Filter
+      </button>
+    </div>
+
+    <div class="col-md-2 d-grid">
+      <a href="{% url 'attendance:session_list' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+      </a>
+    </div>
+
+  </form>
+</div>
+
+
+<div class="sa-card overflow-hidden">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Subject</th>
+          <th>Title</th>
+          <th>Faculty</th>
+          <th>Window</th>
+          <th>Status</th>
+          <th>Present</th>
+          <th class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in sessions %}
+          <tr>
+            <td class="fw-semibold">{{ s.subject.code }}<div class="small text-muted">{{ s.subject.classroom.name }}</div></td>
+            <td>{{ s.title|default:"Attendance Session" }}</td>
+            <td class="small">{{ s.faculty.user.display_name }}</td>
+            <td class="small">
+              {{ s.start_time|date:"M d, Y H:i" }} &ndash; {{ s.expiry_time|date:"H:i" }}
+            </td>
+            <td>
+              <span class="badge {% if s.effective_status == 'OPEN' %}text-bg-success{% elif s.effective_status == 'EXPIRED' %}text-bg-warning{% elif s.effective_status == 'CANCELLED' %}text-bg-danger{% else %}text-bg-secondary{% endif %}">
+                {{ s.effective_status_label }}
+              </span>
+            </td>
+            <td class="sa-stat-value">{{ s.present_count }}</td>
+            <td class="text-end">
+              <a href="{% url 'attendance:session_detail' s.id %}" class="btn btn-sm btn-outline-primary">Open</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" class="text-center py-4 text-muted">No attendance sessions found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

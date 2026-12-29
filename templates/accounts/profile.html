@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}My Profile | {{ APP_SHORT_TITLE }}{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="sa-card p-4 h-100">
+      <h1 class="h5 fw-bold mb-3">Account Details (Read-Only)</h1>
+      <dl class="row mb-0 small">
+        <dt class="col-sm-5 text-muted">Username</dt>
+        <dd class="col-sm-7 fw-semibold">{{ user.username }}</dd>
+
+        <dt class="col-sm-5 text-muted">Assigned Role</dt>
+        <dd class="col-sm-7"><span class="badge text-bg-primary">{{ user.get_role_display }}</span></dd>
+
+        {% if student_profile %}
+          <dt class="col-sm-5 text-muted">Student Number</dt>
+          <dd class="col-sm-7 fw-semibold">{{ student_profile.student_number }}</dd>
+
+          <dt class="col-sm-5 text-muted">Roll Number</dt>
+          <dd class="col-sm-7">{{ student_profile.roll_number|default:"Not set" }}</dd>
+
+          <dt class="col-sm-5 text-muted">Class / Semester</dt>
+          <dd class="col-sm-7">{{ student_profile.classroom|default:"Unassigned" }}</dd>
+        {% endif %}
+
+        {% if faculty_profile %}
+          <dt class="col-sm-5 text-muted">Faculty Code</dt>
+          <dd class="col-sm-7 fw-semibold">{{ faculty_profile.faculty_code }}</dd>
+        {% endif %}
+      </dl>
+      <hr>
+      <p class="text-muted small mb-0">
+        Institutional identifiers (role, student number, roll number, class, faculty code) are managed exclusively by an administrator.
+      </p>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="sa-card p-4">
+      <h2 class="h5 fw-bold mb-3">Update Contact Information</h2>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="{{ form.first_name.id_for_label }}" class="form-label fw-semibold">First Name</label>
+            {{ form.first_name }}
+            {% if form.first_name.errors %}<div class="text-danger small mt-1">{{ form.first_name.errors|join:", " }}</div>{% endif %}
+          </div>
+          <div class="col-md-6">
+            <label for="{{ form.last_name.id_for_label }}" class="form-label fw-semibold">Last Name</label>
+            {{ form.last_name }}
+            {% if form.last_name.errors %}<div class="text-danger small mt-1">{{ form.last_name.errors|join:", " }}</div>{% endif %}
+          </div>
+          <div class="col-md-6">
+            <label for="{{ form.email.id_for_label }}" class="form-label fw-semibold">Email</label>
+            {{ form.email }}
+            {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors|join:", " }}</div>{% endif %}
+          </div>
+          <div class="col-md-6">
+            <label for="{{ form.phone.id_for_label }}" class="form-label fw-semibold">Phone</label>
+            {{ form.phone }}
+            {% if form.phone.errors %}<div class="text-danger small mt-1">{{ form.phone.errors|join:", " }}</div>{% endif %}
+          </div>
+          {% if form.guardian_contact %}
+            <div class="col-12">
+              <label for="{{ form.guardian_contact.id_for_label }}" class="form-label fw-semibold">Guardian Contact</label>
+              {{ form.guardian_contact }}
+            </div>
+          {% endif %}
+          {% if form.department %}
+            <div class="col-12">
+              <label for="{{ form.department.id_for_label }}" class="form-label fw-semibold">Department</label>
+              {{ form.department }}
+            </div>
+          {% endif %}
+        </div>
+        <div class="mt-4 d-flex gap-2">
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+          <a href="{% url 'core:dashboard' %}" class="btn btn-outline-secondary">Back to Dashboard</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

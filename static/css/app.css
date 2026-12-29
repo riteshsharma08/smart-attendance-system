@@ -1,0 +1,149 @@
+:root {
+  --sa-bg: #f4f6f9;
+  --sa-surface: #ffffff;
+  --sa-ink: #0f172a;
+  --sa-muted: #475569;
+  --sa-border: #e2e8f0;
+  --sa-brand: #0f3d6e;
+  --sa-accent: #0ea5e9;
+}
+
+body {
+  background-color: var(--sa-bg);
+  color: var(--sa-ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.sa-navbar {
+  background-color: var(--sa-brand);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+}
+
+.sa-card {
+  background: var(--sa-surface);
+  border: 1px solid var(--sa-border);
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.sa-stat-value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.sa-qr-frame {
+  background: #ffffff;
+  border: 2px solid var(--sa-border);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  display: inline-block;
+  max-width: 100%;
+}
+
+.sa-qr-frame img {
+  width: 260px !important;
+  max-width: 100%;
+  height: auto !important;
+  display: block;
+  image-rendering: pixelated;
+}
+
+/* Small QR */
+.sa-qr-frame.qr-small img {
+  width: 180px !important;
+}
+
+/* Medium QR */
+.sa-qr-frame.qr-medium img {
+  width: 260px !important;
+}
+
+/* Large QR */
+.sa-qr-frame.qr-large img {
+  width: 400px !important;
+}
+
+/* Full size QR */
+.sa-qr-frame.qr-full img {
+  width: min(75vw, 650px) !important;
+}
+
+/* Mobile responsive */
+@media (max-width: 576px) {
+  .sa-qr-frame {
+    padding: 0.5rem;
+  }
+
+  .sa-qr-frame.qr-large img {
+    width: 85vw !important;
+  }
+
+  .sa-qr-frame.qr-full img {
+    width: 90vw !important;
+  }
+}
+
+@media (max-width: 576px) {
+  .sa-qr-frame {
+    padding: 0.5rem;
+  }
+
+  .sa-qr-frame.qr-large {
+    --qr-size: 85vw;
+  }
+
+  .sa-qr-frame.qr-full {
+    --qr-size: 90vw;
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+
+  #qr-container,
+  #qr-container * {
+    visibility: visible !important;
+  }
+
+  #qr-container {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    text-align: center;
+  }
+
+  .sa-qr-frame {
+    border: none;
+  }
+}
+
+
+.table th {
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--sa-muted);
+  font-weight: 600;
+}
+
+.sa-footer {
+  margin-top: auto;
+  border-top: 1px solid var(--sa-border);
+  background: var(--sa-surface);
+  color: var(--sa-muted);
+  font-size: 0.875rem;
+}
+
+#qr-reader {
+  width: 100%;
+  max-width: 460px;
+  margin: 0 auto;
+  border-radius: 0.5rem;
+  overflow: hidden;
+}

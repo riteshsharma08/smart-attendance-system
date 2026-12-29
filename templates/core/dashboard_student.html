@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard | {{ APP_SHORT_TITLE }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h4 fw-bold mb-1">Welcome, {{ user.display_name }}</h1>
+    <p class="text-muted small mb-0">
+      {% if student_profile %}
+        Student No: <strong>{{ student_profile.student_number }}</strong> &middot;
+        Roll No: <strong>{{ student_profile.roll_number|default:"-" }}</strong> &middot;
+        {{ student_profile.classroom|default:"Class unassigned" }}
+      {% endif %}
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'attendance:scan' %}" class="btn btn-primary">
+      <i class="bi bi-qr-code-scan me-1"></i>Scan Attendance QR
+    </a>
+    <a href="{% url 'attendance:student_history' %}" class="btn btn-outline-secondary">Full History</a>
+  </div>
+</div>
+{% if approval_notice %}
+<div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+  <h2 class="h6 fw-bold mb-1">
+    <i class="bi bi-check-circle-fill me-1"></i>
+    Registration Approved!
+  </h2>
+  Your registration has been approved by Faculty. You can now access
+  SmartAttend QR and mark your attendance.
+
+  <button
+    type="button"
+    class="btn-close"
+    data-bs-dismiss="alert"
+    aria-label="Close"
+  ></button>
+</div>
+{% endif %}
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="sa-card p-3 h-100">
+      <div class="text-muted small">Overall Attendance</div>
+      <div class="display-6 sa-stat-value {% if overall_effective > 0 and overall_percentage < threshold %}text-danger{% else %}text-primary{% endif %}">
+        {% if overall_effective > 0 %}{{ overall_percentage }}%{% else %}N/A{% endif %}
+      </div>
+      <div class="small text-muted">{{ overall_present }} present out of {{ overall_effective }} non-excused completed sessions (Target: {{ threshold }}%)</div>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="sa-card p-3 h-100">
+      <h2 class="h6 fw-bold mb-2">Attendance Policy &amp; QR Security</h2>
+      <p class="small text-muted mb-2">
+        Attendance percentage is calculated as <code>Present / (Completed Non-Cancelled Sessions &minus; Excused) &times; 100</code>.
+        Approved excused sessions neither inflate present counts nor penalise your attendance percentage.
+      </p>
+      <p class="small text-muted mb-0">
+        You can scan an active classroom QR using the in-app camera scanner or your phone's standard camera app.
+      </p>
+    </div>
+  </div>
+</div>
+
+<h2 class="h6 fw-bold mb-3">Subject-Wise Attendance</h2>
+<div class="row g-3 mb-4">
+  {% for item in subject_summaries %}
+    <div class="col-md-6 col-lg-4">
+      <div class="sa-card p-3 h-100 {% if item.is_low %}border-danger{% endif %}">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <div>
+            <div class="fw-bold">{{ item.subject.code }}</div>
+            <div class="small text-muted">{{ item.subject.name }}</div>
+          </div>
+          {% if item.is_low %}
+            <span class="badge text-bg-danger">Low (&lt;{{ threshold }}%)</span>
+          {% elif item.effective_total == 0 %}
+            <span class="badge text-bg-secondary">No sessions</span>
+          {% else %}
+            <span class="badge text-bg-success">On Track</span>
+          {% endif %}
+        </div>
+        <div class="fs-4 sa-stat-value mb-1">
+          {% if item.effective_total > 0 %}{{ item.percentage }}%{% else %}N/A{% endif %}
+        </div>
+        <div class="small text-muted">
+          Present: {{ item.present_count }} &middot;
+          Absent: {{ item.absent_count }} &middot;
+          Excused: {{ item.excused_count }}
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <div class="col-12">
+      <div class="sa-card p-4 text-center text-muted">You are not enrolled in any active subjects yet.</div>
+    </div>
+  {% endfor %}
+</div>
+
+<div class="sa-card p-3">
+  <h2 class="h6 fw-bold mb-3">Recent Attendance Records</h2>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead><tr><th>Subject</th><th>Session</th><th>Marked At</th><th>Status</th><th>Source</th></tr></thead>
+      <tbody>
+        {% for rec in recent_records %}
+          <tr>
+            <td class="fw-semibold">{{ rec.session.subject.code }}</td>
+            <td>{{ rec.session.title|default:rec.session.subject.name }}</td>
+            <td class="small">{{ rec.marked_at|date:"M d, Y H:i" }}</td>
+            <td>
+              <span class="badge {% if rec.status == 'PRESENT' %}text-bg-success{% elif rec.status == 'EXCUSED' %}text-bg-info{% else %}text-bg-danger{% endif %}">
+                {{ rec.get_status_display }}
+              </span>
+            </td>
+            <td class="small text-muted">{{ rec.get_source_display }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="text-center text-muted py-3">No attendance records yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

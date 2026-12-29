@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Student Enrolments | {{ APP_SHORT_TITLE }}{% endblock %}
+{% block content %}
+<div class="mb-3">
+  <h1 class="h4 fw-bold mb-1">Student Enrolments</h1>
+  <p class="text-muted small mb-0">Only students with an active enrolment for a subject can mark attendance for its sessions.</p>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-6">
+    <div class="sa-card p-3 h-100">
+      <h2 class="h6 fw-bold mb-3">Enrol Individual Student</h2>
+      <form method="post" class="row g-2 align-items-end">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="single">
+        <div class="col-md-5">
+          <label class="form-label small fw-semibold">Student</label>
+          {{ single_form.student }}
+        </div>
+        <div class="col-md-5">
+          <label class="form-label small fw-semibold">Subject</label>
+          {{ single_form.subject }}
+        </div>
+        <div class="col-md-2 d-grid">
+          <button type="submit" class="btn btn-primary">Enrol</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="sa-card p-3 h-100">
+      <h2 class="h6 fw-bold mb-3">Bulk Enrol by Class</h2>
+      <form method="post" class="row g-2 align-items-end">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="bulk">
+        <div class="col-md-5">
+          <label class="form-label small fw-semibold">Class</label>
+          {{ bulk_form.classroom }}
+        </div>
+        <div class="col-md-5">
+          <label class="form-label small fw-semibold">Subject</label>
+          {{ bulk_form.subject }}
+        </div>
+        <div class="col-md-2 d-grid">
+          <button type="submit" class="btn btn-outline-primary">Enrol All</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="sa-card p-3 mb-3">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-md-4">
+      <label class="form-label small fw-semibold">Filter by Subject</label>
+      <select name="subject" class="form-select">
+        <option value="">All Subjects</option>
+        {% for s in subjects %}
+          <option value="{{ s.id }}" {% if subject_filter == s.id|stringformat:"s" %}selected{% endif %}>{{ s.code }} - {{ s.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <button type="submit" class="btn btn-outline-primary">Apply</button>
+    </div>
+  </form>
+</div>
+
+<div class="sa-card overflow-hidden">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Student No.</th>
+          <th>Student Name</th>
+          <th>Subject</th>
+          <th>Class</th>
+          <th>Status</th>
+          <th class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in enrolments %}
+          <tr>
+            <td class="fw-semibold">{{ e.student.student_number }}</td>
+            <td>{{ e.student.user.display_name }}</td>
+            <td>{{ e.subject.code }} &mdash; {{ e.subject.name }}</td>
+            <td>{{ e.student.classroom|default:"-" }}</td>
+            <td>{% if e.is_active %}<span class="badge text-bg-success">Active</span>{% else %}<span class="badge text-bg-secondary">Inactive</span>{% endif %}</td>
+            <td class="text-end">
+              <form method="post" action="{% url 'academics:enrolment_toggle' e.id %}" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm {% if e.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+                  {% if e.is_active %}Deactivate{% else %}Activate{% endif %}
+                </button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="text-center py-4 text-muted">No student enrolments found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

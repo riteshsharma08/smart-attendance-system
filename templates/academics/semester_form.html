@@ -1,0 +1,32 @@
+
+{% extends "base.html" %}
+
+{% block title %}Edit Semester | {{ APP_SHORT_TITLE }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="sa-card p-4">
+      <h1 class="h4 fw-bold mb-1">Edit Semester</h1>
+      <p class="text-muted small mb-4">
+        Update semester details for {{ semester.academic_year.name }}.
+      </p>
+
+      <form method="post">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <div class="d-flex gap-2 mt-3">
+          <button type="submit" class="btn btn-primary">
+            Save Changes
+          </button>
+          <a href="{% url 'academics:overview' %}" class="btn btn-outline-secondary">
+            Cancel
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

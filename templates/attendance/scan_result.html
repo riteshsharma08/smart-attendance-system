@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Attendance Submission Result | {{ APP_SHORT_TITLE }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center py-4">
+  <div class="col-md-8 col-lg-6">
+    <div class="sa-card p-4 text-center">
+      {% if result.accepted %}
+        <div class="display-4 text-success mb-2"><i class="bi bi-check-circle-fill"></i></div>
+        <h1 class="h4 fw-bold">Attendance Recorded</h1>
+        <p class="text-muted">{{ result.message }}</p>
+        {% if result.record %}
+          <p class="small text-muted">Marked at {{ result.record.marked_at|date:"M d, Y H:i:s" }}</p>
+        {% endif %}
+      {% elif result.code == 'ALREADY_RECORDED' %}
+        <div class="display-4 text-info mb-2"><i class="bi bi-info-circle-fill"></i></div>
+        <h1 class="h4 fw-bold">Already Recorded</h1>
+        <p class="text-muted">{{ result.message }}</p>
+      {% else %}
+        <div class="display-4 text-danger mb-2"><i class="bi bi-x-circle-fill"></i></div>
+        <h1 class="h4 fw-bold">Attendance Rejected</h1>
+        <p class="text-danger">{{ result.message }}</p>
+      {% endif %}
+
+      <div class="mt-4 d-flex justify-content-center gap-2 flex-wrap">
+        {% if user.is_student_role %}
+          <a href="{% url 'attendance:student_history' %}" class="btn btn-primary">My Attendance History</a>
+        {% endif %}
+        <a href="{% url 'core:dashboard' %}" class="btn btn-outline-secondary">Return to Dashboard</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
