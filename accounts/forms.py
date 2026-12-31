@@ -314,13 +314,9 @@ class StudentRegistrationForm(forms.Form):
         widget=forms.TextInput(attrs={"class": "form-control"}),
     )
     classroom = forms.ModelChoiceField(
-        queryset=Classroom.objects.filter(
-            is_active=True,
-            academic_year__is_active=True,
-            semester__is_active=True,
-        ).select_related("academic_year", "semester"),
-        widget=forms.Select(attrs={"class": "form-select"}),
-        empty_label="Select classroom",
+    queryset=Classroom.objects.none(),
+    widget=forms.Select(attrs={"class": "form-select"}),
+    empty_label="Select classroom",
     )
     phone = forms.CharField(
         max_length=20,
@@ -342,6 +338,18 @@ class StudentRegistrationForm(forms.Form):
             "autocomplete": "new-password",
         }),
     )
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fields["classroom"].queryset = (
+            Classroom.objects.filter(
+                is_active=True,
+                academic_year__is_active=True,
+                semester__is_active=True,
+            )
+            .select_related("academic_year", "semester")
+            .order_by("name")
+        )
 
     def clean_username(self):
         username = self.cleaned_data["username"].strip()
