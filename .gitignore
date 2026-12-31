@@ -21,3 +21,6 @@ media/
 *.sqlite3-journal
 *.dump
 backup_*.json
+
+# SQLite backup files
+*.sqlite3.backup

@@ -46,6 +46,7 @@ class CustomLogoutView(LogoutView):
 class CustomPasswordResetView(PasswordResetView):
     template_name = "accounts/password_reset_form.html"
     email_template_name = "accounts/password_reset_email.txt"
+    html_email_template_name = "accounts/password_reset_email.html"
     subject_template_name = "accounts/password_reset_subject.txt"
     form_class = StyledPasswordResetForm
     success_url = reverse_lazy("accounts:password_reset_done")
